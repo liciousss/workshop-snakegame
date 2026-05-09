@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useGameStore, globalGameState } from '../store/gameStore';
 import { WORLD_SIZE, TURN_SPEED, BOOST_SPEED, BASE_SPEED, POWERUP_DURATION } from '../shared/types';
+import { sounds } from '../lib/sounds';
 import * as THREE from 'three';
 import { Sphere, Grid } from '@react-three/drei';
 
@@ -337,6 +338,7 @@ export function GameScene() {
           const growth = orb.value * (isPowerUpActive ? 2 : 1);
           localPlayerRef.current.score += growth;
           localCollectedOrbs.add(orbId);
+          sounds.playOrb();
           delete gs.orbs[orbId]; // predict locally
           sendCollectOrb(orbId);
         }
@@ -352,6 +354,7 @@ export function GameScene() {
           if (dx * dx + dy * dy < 4) {
             localPlayerRef.current.powerUpActiveUntil = Date.now() + POWERUP_DURATION;
             localCollectedPowerUps.add(pId);
+            sounds.playPowerUp();
             delete gs.powerUps[pId]; // predict locally
             sendCollectPowerUp(pId);
           }
@@ -389,6 +392,7 @@ export function GameScene() {
 
       if (collided) {
         localPlayerRef.current.active = false;
+        sounds.playCollision();
         sendPlayerState({
           segments: localPlayerRef.current.segments,
           score: localPlayerRef.current.score,
